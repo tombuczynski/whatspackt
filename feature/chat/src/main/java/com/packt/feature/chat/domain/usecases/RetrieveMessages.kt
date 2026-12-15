@@ -11,7 +11,7 @@ import javax.inject.Inject
 class RetrieveMessages @Inject constructor (
     private val repo: IMessagesRepository
 ) {
-    suspend operator fun invoke(): Flow<Message> {
-        return repo.retrieveMessages()
+    suspend operator fun invoke(chatId: String): Flow<Message> {
+        return repo.retrieveMessages(chatId)
     }
 }

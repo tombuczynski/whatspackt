@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -22,12 +24,24 @@ fun ChatList(
     modifier: Modifier = Modifier,
     messages: List<Message> = sampleMessagesList(),
 ) {
-    LazyColumn(modifier = modifier, contentPadding = PaddingValues(8.dp)) {
+    val state = rememberLazyListState()
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(8.dp),
+        state = state
+    ) {
         items(
             messages,
             key = { it -> it.id }
         ) {
             ChatItem(it, Modifier.fillMaxWidth())
+        }
+    }
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            state.animateScrollToItem(messages.size - 1)
         }
     }
 }

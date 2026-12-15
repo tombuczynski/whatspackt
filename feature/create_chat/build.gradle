@@ -7,7 +7,9 @@ plugins {
 android {
     namespace 'com.packt.feature.create_chat'
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            it.minorApiLevel = 2
+        }
     }
 
     defaultConfig {

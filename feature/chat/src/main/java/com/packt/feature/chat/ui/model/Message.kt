@@ -24,8 +24,8 @@ fun sampleMessagesList(): List<Message> =
     listOf(
         Message(
             id = "1",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "10:00",
             content = MessageContent.TextMessage(
@@ -34,8 +34,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "2",
-            senderName = "Lucy",
-            senderAvatar = "https://i.pravatar.cc/300?img=2",
+            senderName = "Tom",
+            senderAvatar = "https://i.pravatar.cc/300?img=13",
             isMine = true,
             timestamp = "10:01",
             content = MessageContent.TextMessage(
@@ -44,8 +44,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "3",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "10:02",
             content = MessageContent.TextMessage(
@@ -54,8 +54,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "4",
-            senderName = "Lucy",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "Tom",
+            senderAvatar = "https://i.pravatar.cc/300?img=13",
             isMine = true,
             timestamp = "11:01",
             content = MessageContent.TextMessage(
@@ -64,8 +64,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "5",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "11:13",
             content = MessageContent.TextMessage(
@@ -74,8 +74,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "6",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "11:15",
             content = MessageContent.TextMessage(
@@ -84,8 +84,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "7",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "20:03",
             content = MessageContent.TextMessage(
@@ -94,8 +94,8 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "8",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "20:05",
             content = MessageContent.TextMessage(
@@ -104,13 +104,13 @@ fun sampleMessagesList(): List<Message> =
         ),
         Message(
             id = "9",
-            senderName = "Alice",
-            senderAvatar = "https://i.pravatar.cc/300?img=21",
+            senderName = "John",
+            senderAvatar = "https://i.pravatar.cc/300?img=15",
             isMine = false,
             timestamp = "21:03",
             content = MessageContent.ImageMessage(
                 imageUrl = "https://i.pravatar.cc/300?img=20",
-                imageDescription = "Image of Alice"
+                imageDescription = "Image of Sophia"
             )
         ),
     )

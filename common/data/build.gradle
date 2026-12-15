@@ -6,7 +6,9 @@ plugins {
 android {
     namespace 'com.packt.common.data'
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            it.minorApiLevel = 2
+        }
     }
 
     defaultConfig {

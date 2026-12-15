@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
  * Created by Tom Buczynski on 09.11.2026.
  */
 interface IMessagesRepository {
-    suspend fun retrieveMessages(): Flow<Message>
+    suspend fun retrieveMessages(chatId: String): Flow<Message>
 
     suspend fun sendMessage(msg: Message)
 

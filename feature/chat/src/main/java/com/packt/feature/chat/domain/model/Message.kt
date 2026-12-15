@@ -13,7 +13,7 @@ class Message(
     val isMine: Boolean,
     val contentType: ContentType,
     val content: String,
-    val contentDescription: String,
+    val contentDescription: String = "",
 ) {
     enum class ContentType {
         TEXT, IMAGE

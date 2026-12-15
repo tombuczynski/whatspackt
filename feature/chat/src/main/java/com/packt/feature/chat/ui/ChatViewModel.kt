@@ -3,11 +3,14 @@ package com.packt.feature.chat.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.packt.feature.chat.domain.usecases.DisconnectMessages
+import com.packt.feature.chat.domain.usecases.GetInitialChatRoom
 import com.packt.feature.chat.domain.usecases.RetrieveMessages
 import com.packt.feature.chat.domain.usecases.SendMessage
 import com.packt.feature.chat.ui.model.Message
 import com.packt.feature.chat.ui.model.MessageContent
+import com.packt.feature.chat.ui.model.UIState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import com.packt.feature.chat.domain.model.Message as DomainMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,11 +21,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Created by Tom Buczynski on 10.11.2026.
- */
 @HiltViewModel
 class ChatViewModel @Inject constructor (
+    private val getInitialChatRoom: GetInitialChatRoom,
     private val retrieveMessages: RetrieveMessages,
     private val sendMessage: SendMessage,
     private val disconnectMessages: DisconnectMessages
@@ -31,11 +32,19 @@ class ChatViewModel @Inject constructor (
     private val _messages: MutableStateFlow<List<Message>> = MutableStateFlow(emptyList())
     val messages: StateFlow<List<Message>> = _messages
 
+    private val _uiState: MutableStateFlow<UIState> = MutableStateFlow(UIState())
+    val uiState: StateFlow<UIState> = _uiState
+
     private var updateMessagesJob: Job? = null
 
-    fun updateMessages() {
+    fun loadChatRoom(chatId: String) {
         updateMessagesJob = viewModelScope.launch(Dispatchers.IO) {
-            retrieveMessages()
+            val room = getInitialChatRoom(chatId)
+
+            _messages.value = room.lastMessages.map { it.toUI() }
+            _uiState.value = UIState(room, true)
+
+            retrieveMessages(chatId)
                 .map { it.toUI() }
                 .collect { msg ->
                     _messages.update { it + msg }
@@ -47,8 +56,8 @@ class ChatViewModel @Inject constructor (
         viewModelScope.launch(Dispatchers.IO) {
             sendMessage(
                 DomainMessage(
-                    senderName = TODO(),
-                    senderAvatar = TODO(),
+                    senderName = _uiState.value.chatRoom.senderName,
+                    senderAvatar = _uiState.value.chatRoom.senderAvatar,
                     isMine = true,
                     contentType = DomainMessage.ContentType.TEXT,
                     content = text,
@@ -61,7 +70,7 @@ class ChatViewModel @Inject constructor (
     override fun onCleared() {
         updateMessagesJob?.cancel()
 
-        viewModelScope.launch(Dispatchers.IO) {
+        CoroutineScope(Dispatchers.IO).launch {
             disconnectMessages()
         }
     }
@@ -83,4 +92,4 @@ private fun DomainMessage.toMessageContentUI() =
         DomainMessage.ContentType.IMAGE -> MessageContent.ImageMessage(content, contentDescription)
     }
 
-        
+

@@ -1,8 +1,10 @@
 package com.packt.feature.chat.data.network.repository
 
 import com.packt.feature.chat.data.network.datasource.MessagesSocketDataSource
-import com.packt.feature.chat.data.network.model.WebsocketMessage
-import com.packt.feature.chat.data.network.model.WebsocketMessage.Companion.IMAGE_CONTENT_TYPE
+import com.packt.feature.chat.data.network.model.WebSocketMessage
+import com.packt.feature.chat.data.network.model.WebSocketMessage.Companion.IMAGE_CONTENT_TYPE
+import com.packt.feature.chat.data.network.model.fromDomain
+import com.packt.feature.chat.data.network.model.toDomain
 import com.packt.feature.chat.domain.IMessagesRepository
 import com.packt.feature.chat.domain.model.Message
 import kotlinx.coroutines.flow.Flow
@@ -15,8 +17,8 @@ import javax.inject.Inject
 class MessagesSocketRepository @Inject constructor (
     private val source: MessagesSocketDataSource
 ) : IMessagesRepository {
-    override suspend fun retrieveMessages(): Flow<Message> {
-       return source.connect().map { it.toDomain() }
+    override suspend fun retrieveMessages(chatId: String): Flow<Message> {
+       return source.connect(chatId).map { it.toDomain() }
     }
 
     override suspend fun sendMessage(msg: Message) {
@@ -28,35 +30,3 @@ class MessagesSocketRepository @Inject constructor (
     }
 }
 
-private fun WebsocketMessage.toDomain() = Message(
-    id = id,
-    senderName = senderName,
-    senderAvatar = senderAvatar,
-    timestamp = timestamp,
-    isMine = isMine,
-    contentType = toMessageType(),
-    content = content,
-    contentDescription = contentDescription
-)
-
-private fun Message.fromDomain(): WebsocketMessage = WebsocketMessage(
-    id = id,
-    senderName = senderName,
-    senderAvatar = senderAvatar,
-    timestamp = timestamp,
-    isMine = isMine,
-    contentType = fromMessageType(),
-    content = content,
-    contentDescription = contentDescription
-)
-
-
-private fun Message.fromMessageType(): String = when (contentType) {
-    Message.ContentType.IMAGE -> WebsocketMessage.IMAGE_CONTENT_TYPE
-    else -> WebsocketMessage.TEXT_CONTENT_TYPE
-}
-
-private fun WebsocketMessage.toMessageType(): Message.ContentType = when (contentType) {
-    IMAGE_CONTENT_TYPE -> Message.ContentType.IMAGE
-    else -> Message.ContentType.TEXT
-}

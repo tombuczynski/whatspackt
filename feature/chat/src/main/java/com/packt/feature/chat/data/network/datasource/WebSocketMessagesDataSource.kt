@@ -1,7 +1,8 @@
 package com.packt.feature.chat.data.network.datasource
 
 import android.util.Log
-import com.packt.feature.chat.data.network.model.WebsocketMessage
+import com.packt.feature.chat.data.network.model.WebSocketMessage
+import com.packt.feature.chat.di.WebsocketMessagesQ
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.converter
@@ -25,14 +26,14 @@ import javax.inject.Inject
 private const val TAG = "MessagesSocketDataSource"
 
 class MessagesSocketDataSource @Inject constructor (
-    private val httpClient: HttpClient,
-    private val websocketUrl: String
+    @WebsocketMessagesQ private val httpClient: HttpClient,
+    @WebsocketMessagesQ private val websocketUrl: String
 ) {
     private lateinit var webSocketSession: DefaultClientWebSocketSession
 
-    suspend fun connect(): Flow<WebsocketMessage> {
+    suspend fun connect(chatId: String): Flow<WebSocketMessage> {
         webSocketSession = httpClient.webSocketSession {
-            url(websocketUrl)
+            url(websocketUrl.format(chatId))
         }
 
         return webSocketSession
@@ -41,7 +42,7 @@ class MessagesSocketDataSource @Inject constructor (
             .mapNotNull { frame -> handleFrame(frame) }
     }
 
-    suspend fun send(msg: WebsocketMessage) {
+    suspend fun send(msg: WebSocketMessage) {
         webSocketSession.sendSerialized(msg)
     }
 
@@ -49,7 +50,7 @@ class MessagesSocketDataSource @Inject constructor (
         webSocketSession.close(CloseReason(CloseReason.Codes.NORMAL, "Client has disconnected"))
     }
 
-    private suspend fun handleFrame(frame: Frame): WebsocketMessage? {
+    private suspend fun handleFrame(frame: Frame): WebSocketMessage? {
         val converter = webSocketSession.converter
             ?: throw WebsocketConverterNotFoundException("No converter was found for websocket")
 
