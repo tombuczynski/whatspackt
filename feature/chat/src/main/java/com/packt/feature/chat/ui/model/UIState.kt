@@ -11,5 +11,6 @@ data class UIState(
         senderAvatar = "",
         lastMessages = listOf()
     ),
-    val isLoaded: Boolean = false
+    val isLoaded: Boolean = false,
+    val comErrorCnt: Int = 0
 )

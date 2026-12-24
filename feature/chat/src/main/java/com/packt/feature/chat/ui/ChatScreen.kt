@@ -10,6 +10,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -17,9 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import kotlinx.coroutines.flow.update
 
 /**
  * Created by Tom Buczynski on 13.07.2026.
@@ -36,11 +43,17 @@ fun ChatScreen(
     val messages by viewModel.messages.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
 
+    val title = "Chat with ${if (uiState.isLoaded) uiState.chatRoom.senderName else "..."}"
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Chat with ${uiState.chatRoom.senderName.ifEmpty { "..." }}") },
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -75,6 +88,21 @@ fun ChatScreen(
     LaunchedEffect(chatId) {
         if (chatId != null)
             viewModel.loadChatRoom(chatId)
+    }
+
+    LaunchedEffect(uiState.comErrorCnt) {
+        if (uiState.comErrorCnt > 0) {
+            val result = snackbarHostState.showSnackbar(
+                message = "No connection with server",
+                actionLabel = "Retry",
+                duration = SnackbarDuration.Indefinite
+            )
+
+            if (result == SnackbarResult.ActionPerformed) {
+                if (chatId != null)
+                    viewModel.loadChatRoom(chatId)
+            }
+        }
     }
 }
 

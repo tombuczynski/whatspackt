@@ -1,5 +1,7 @@
 package com.packt.feature.chat.ui.model
 
+import com.packt.feature.chat.domain.model.Message as DomainMessage
+
 /**
  * Created by Tom Buczynski on 06.06.2026.
  */
@@ -114,3 +116,20 @@ fun sampleMessagesList(): List<Message> =
             )
         ),
     )
+
+
+fun DomainMessage.toUI() =
+    Message(
+        id = id ?: "",
+        senderName = senderName,
+        senderAvatar = senderAvatar,
+        timestamp = timestamp ?: "",
+        isMine = isMine,
+        content = toMessageContentUI()
+    )
+
+fun DomainMessage.toMessageContentUI() =
+    when(contentType) {
+        DomainMessage.ContentType.TEXT -> MessageContent.TextMessage(content)
+        DomainMessage.ContentType.IMAGE -> MessageContent.ImageMessage(content, contentDescription)
+    }

@@ -7,6 +7,8 @@ import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 /**
  * Created by Tom Buczynski on 26.10.2026.
@@ -19,6 +21,12 @@ object WebSocketClient {
 
         install(WebSockets) {
             contentConverter = KotlinxWebsocketSerializationConverter(jsonWithOptions)
+        }
+
+        engine {
+            preconfigured = OkHttpClient.Builder()
+                .pingInterval(10, TimeUnit.SECONDS)
+                .build()
         }
     }
 }

@@ -7,19 +7,20 @@ import com.packt.feature.chat.domain.usecases.GetInitialChatRoom
 import com.packt.feature.chat.domain.usecases.RetrieveMessages
 import com.packt.feature.chat.domain.usecases.SendMessage
 import com.packt.feature.chat.ui.model.Message
-import com.packt.feature.chat.ui.model.MessageContent
 import com.packt.feature.chat.ui.model.UIState
+import com.packt.feature.chat.ui.model.toUI
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import com.packt.feature.chat.domain.model.Message as DomainMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class ChatViewModel @Inject constructor (
@@ -41,14 +42,21 @@ class ChatViewModel @Inject constructor (
         updateMessagesJob = viewModelScope.launch(Dispatchers.IO) {
             val room = getInitialChatRoom(chatId)
 
-            _messages.value = room.lastMessages.map { it.toUI() }
-            _uiState.value = UIState(room, true)
+            if (room.id != null) {
+                _uiState.value = UIState(room, isLoaded =  true)
+                _messages.value = room.lastMessages.map { it.toUI() }
 
-            retrieveMessages(chatId)
-                .map { it.toUI() }
-                .collect { msg ->
-                    _messages.update { it + msg }
-                }
+                retrieveMessages(chatId)
+                    .collect { msg ->
+                        if (msg.id != null) {
+                            _messages.update { it + msg.toUI() }
+                        } else {
+                            _uiState.update { it.copy(comErrorCnt = it.comErrorCnt + 1) }
+                        }
+                    }
+            } else {
+                _uiState.update { it.copy(comErrorCnt = it.comErrorCnt + 1) }
+            }
         }
     }
 
@@ -74,22 +82,8 @@ class ChatViewModel @Inject constructor (
             disconnectMessages()
         }
     }
+
 }
 
-private fun DomainMessage.toUI() =
-    Message(
-        id = id ?: "",
-        senderName = senderName,
-        senderAvatar = senderAvatar,
-        timestamp = timestamp ?: "",
-        isMine = isMine,
-        content = toMessageContentUI()
-    )
-
-private fun DomainMessage.toMessageContentUI() =
-    when(contentType) {
-        DomainMessage.ContentType.TEXT -> MessageContent.TextMessage(content)
-        DomainMessage.ContentType.IMAGE -> MessageContent.ImageMessage(content, contentDescription)
-    }
 
 
